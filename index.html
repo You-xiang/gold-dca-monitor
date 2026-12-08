@@ -259,7 +259,25 @@ footer{text-align:center;font-size:11px;color:var(--txt3);margin-top:26px;line-h
   </footer>
 </div>
 
-<script src="gold_data.js"></script>
 <script src="app.js"></script>
+<script>
+  // 防止 CDN/浏览器缓存旧金价：加载时带时间戳重新拉取数据文件
+  (function () {
+    var s = document.createElement('script');
+    s.src = 'gold_data.js?t=' + Date.now();
+    s.onload = function () {
+      if (typeof refresh === 'function' && window.GOLD_DATA) {
+        try { refresh(); } catch (e) {}
+      }
+    };
+    s.onerror = function () {
+      // 兜底：若动态加载失败，退回静态引用
+      var f = document.createElement('script');
+      f.src = 'gold_data.js';
+      document.body.appendChild(f);
+    };
+    document.body.appendChild(s);
+  })();
+</script>
 </body>
 </html>

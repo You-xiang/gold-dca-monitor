@@ -625,6 +625,7 @@ function drawChart() {
 
 /* ---------- 刷新 ---------- */
 function refresh() {
+  if (window.GOLD_DATA) D = window.GOLD_DATA;  // 支持数据文件后加载
   renderHeader();
   renderPrice();
   renderStrategy();
@@ -636,8 +637,21 @@ function refresh() {
 window.addEventListener("resize", function () { clearTimeout(window._rz); window._rz = setTimeout(drawChart, 120); });
 document.addEventListener("DOMContentLoaded", function () {
   if (!D) {
-    document.body.insertAdjacentHTML("afterbegin",
-      '<div class="tip">未找到数据文件 gold_data.js。请先双击运行「更新数据.bat」生成最新数据。</div>');
+    // 数据文件可能是动态加载的（防缓存），最多等 3 秒
+    var tries = 0;
+    var timer = setInterval(function () {
+      if (window.GOLD_DATA) {
+        clearInterval(timer);
+        D = window.GOLD_DATA;
+        refresh();
+        return;
+      }
+      if (++tries > 30) {
+        clearInterval(timer);
+        document.body.insertAdjacentHTML("afterbegin",
+          '<div class="tip">未找到数据文件 gold_data.js，请稍后刷新页面重试。</div>');
+      }
+    }, 100);
     return;
   }
   refresh();
