@@ -1,4 +1,4 @@
-name: 每日更新金价
+name: 每日更新行情数据
 
 on:
   schedule:
@@ -33,19 +33,28 @@ jobs:
         run: |
           python fetch_gold.py || python fetch_gold.py || GOLD_SRC=yahoo python fetch_gold.py
 
+      - name: 抓取基金净值并生成数据
+        env:
+          FUND_SRC: eastmoney
+        run: |
+          python fetch_fund.py || python fetch_fund.py || FUND_SRC=tencent python fetch_fund.py
+
       - name: 校验数据文件
         run: |
           test -f gold_data.js || (echo "gold_data.js 未生成" && exit 1)
-          head -c 300 gold_data.js
+          test -f fund_data.js || (echo "fund_data.js 未生成" && exit 1)
+          head -c 200 gold_data.js
+          echo ""
+          head -c 200 fund_data.js
 
       - name: 提交更新
         run: |
           git config user.name "gold-bot"
           git config user.email "gold-bot@users.noreply.github.com"
-          git add gold_data.js
+          git add gold_data.js fund_data.js
           if git diff --staged --quiet; then
             echo "数据无变化，跳过提交"
           else
-            git commit -m "chore: 更新金价 $(date -u '+%Y-%m-%d %H:%M UTC')"
+            git commit -m "chore: 更新行情数据 $(date -u '+%Y-%m-%d %H:%M UTC')"
             git push
           fi
