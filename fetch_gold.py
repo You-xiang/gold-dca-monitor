@@ -228,8 +228,14 @@ def is_cn():
         return False
 
 
+def bj_now():
+    """北京时间（GitHub Actions 运行为 UTC，需 +8）"""
+    now = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=8)
+    return now.replace(tzinfo=None)
+
+
 def main():
-    d = {"updated": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
+    d = {"updated": bj_now().strftime("%Y-%m-%d %H:%M:%S")}
     errors = []
 
     force = os.environ.get("GOLD_SRC", "")

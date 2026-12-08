@@ -29,9 +29,9 @@ jobs:
 
       - name: 抓取金价并生成数据
         env:
-          GOLD_SRC: yahoo
+          GOLD_SRC: sina
         run: |
-          python fetch_gold.py || python fetch_gold.py || python fetch_gold.py
+          python fetch_gold.py || python fetch_gold.py || GOLD_SRC=yahoo python fetch_gold.py
 
       - name: 校验数据文件
         run: |
