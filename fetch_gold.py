@@ -119,8 +119,22 @@ def from_yahoo():
 
     # 优先用 meta 里的实时价，其次用最后收盘
     last_usd = float(meta.get("regularMarketPrice") or hist[-1]["usd"])
-    prev_usd = float(meta.get("chartPreviousClose") or meta.get("previousClose") or
-                     (hist[-2]["usd"] if len(hist) >= 2 else last_usd))
+
+    # 判断 hist 最后一条是否为「今天盘中」：
+    # 若是盘中，其收盘价 ≈ 实时价，则昨收取倒数第二根；
+    # 若是上一交易日，则昨收取最后一根。
+    # （meta.chartPreviousClose 是区间起点价，绝不能用）
+    last_bar_is_today = False
+    if len(hist) >= 2:
+        diff_ratio = abs(hist[-1]["usd"] - last_usd) / max(last_usd, 1e-9)
+        if diff_ratio < 0.005:  # 相差 <0.5% 视为同一根
+            last_bar_is_today = True
+
+    if last_bar_is_today and len(hist) >= 2:
+        prev_usd = hist[-2]["usd"]
+    else:
+        prev_usd = hist[-1]["usd"] if len(hist) >= 1 else last_usd
+
     day_hi = meta.get("regularMarketDayHigh")
     day_lo = meta.get("regularMarketDayLow")
 
@@ -139,6 +153,14 @@ def from_yahoo():
         "high_today": round(float(day_hi) / OZ * usdcny, 2) if day_hi else round(price, 2),
         "low_today": round(float(day_lo) / OZ * usdcny, 2) if day_lo else round(price, 2),
     }
+    # 合理性校验：单日涨跌幅不应超过 8%（黄金极少有此幅度）
+    pc = d["prev_close"]
+    if pc and pc > 0:
+        ch = abs(d["price"] - pc) / pc
+        if ch > 0.08:
+            # 说明昨收取得不对，退化为用实时价作昨收（涨跌幅显示 0）
+            d["prev_close"] = d["price"]
+            d["warn"] = "昨收价异常，已按实时价兜底"
     return d
 
 
