@@ -1,0 +1,51 @@
+name: 每日更新金价
+
+on:
+  schedule:
+    # UTC 时间。北京时间 9:30 / 10:00 / 10:30 三次兜底（GitHub 定时偶有延迟跳过）
+    - cron: "30 1 * * *"
+    - cron: "0 2 * * *"
+    - cron: "30 2 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gold-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 设置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 抓取金价并生成数据
+        env:
+          GOLD_SRC: yahoo
+        run: |
+          python fetch_gold.py || python fetch_gold.py || python fetch_gold.py
+
+      - name: 校验数据文件
+        run: |
+          test -f gold_data.js || (echo "gold_data.js 未生成" && exit 1)
+          head -c 300 gold_data.js
+
+      - name: 提交更新
+        run: |
+          git config user.name "gold-bot"
+          git config user.email "gold-bot@users.noreply.github.com"
+          git add gold_data.js
+          if git diff --staged --quiet; then
+            echo "数据无变化，跳过提交"
+          else
+            git commit -m "chore: 更新金价 $(date -u '+%Y-%m-%d %H:%M UTC')"
+            git push
+          fi
