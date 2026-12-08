@@ -646,7 +646,7 @@ document.addEventListener("DOMContentLoaded", function () {
         refresh();
         return;
       }
-      if (++tries > 30) {
+      if (++tries > 150) {
         clearInterval(timer);
         document.body.insertAdjacentHTML("afterbegin",
           '<div class="tip">未找到数据文件 gold_data.js，请稍后刷新页面重试。</div>');

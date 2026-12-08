@@ -259,9 +259,9 @@ footer{text-align:center;font-size:11px;color:var(--txt3);margin-top:26px;line-h
   </footer>
 </div>
 
-<script src="app.js"></script>
+<script src="app.js?v=20261208a"></script>
 <script>
-  // 防止 CDN/浏览器缓存旧金价：加载时带时间戳重新拉取数据文件
+  // 防止 CDN/浏览器缓存旧金价：数据文件带时间戳加载
   (function () {
     var s = document.createElement('script');
     s.src = 'gold_data.js?t=' + Date.now();
@@ -274,6 +274,7 @@ footer{text-align:center;font-size:11px;color:var(--txt3);margin-top:26px;line-h
       // 兜底：若动态加载失败，退回静态引用
       var f = document.createElement('script');
       f.src = 'gold_data.js';
+      f.onload = s.onload;
       document.body.appendChild(f);
     };
     document.body.appendChild(s);
