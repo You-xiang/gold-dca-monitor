@@ -101,6 +101,25 @@ input,select{background:#0e131b;border:1px solid var(--line);color:var(--txt);bo
   padding:8px 11px;font-size:12.5px;font-family:inherit;outline:none;width:130px}
 input:focus,select:focus{border-color:var(--gold2)}
 input::placeholder{color:var(--txt3)}
+
+/* 市场版块 */
+.midxrow{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:16px}
+.midx{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.midx-name{font-size:12px;color:var(--txt2);margin-bottom:8px;letter-spacing:.5px}
+.midx-price{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.midx-chg{font-size:12.5px;margin-top:6px;font-variant-numeric:tabular-nums}
+.midx-chg small{font-size:10.5px;color:var(--txt3);font-weight:400}
+.mtag{font-size:10px;padding:2px 7px;border-radius:12px;border:1px solid rgba(232,183,74,.45);
+  color:var(--gold2);margin-left:5px;vertical-align:middle}
+tr.mwatch td{background:rgba(232,183,74,.035)}
+.mgn-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid rgba(37,47,61,.45)}
+.mgn-row:last-child{border-bottom:none}
+.mgn-name{flex:0 0 110px;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mgn-barwrap{flex:1;height:6px;background:#0e131b;border-radius:4px;overflow:hidden}
+.mgn-bar{display:block;height:100%;border-radius:4px;background:var(--txt3)}
+.mgn-up{background:var(--up)} .mgn-down{background:var(--down)}
+.mgn-val{flex:0 0 62px;text-align:right;font-size:12.5px;font-variant-numeric:tabular-nums}
+
 label.fl{font-size:11.5px;color:var(--txt2)}
 
 /* 卖出面板 */
@@ -124,6 +143,24 @@ label.fl{font-size:11.5px;color:var(--txt2)}
 footer{text-align:center;font-size:11px;color:var(--txt3);margin-top:26px;line-height:1.9}
 .tip{font-size:11.5px;color:var(--warn);background:rgba(240,162,60,.07);border:1px solid rgba(240,162,60,.25);
   border-radius:9px;padding:10px 14px;margin-bottom:16px}
+
+/* 市场版块 */
+.midxrow{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:16px}
+.midx{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.midx-name{font-size:12px;color:var(--txt2);margin-bottom:8px;letter-spacing:.5px}
+.midx-price{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.midx-chg{font-size:12.5px;margin-top:6px;font-variant-numeric:tabular-nums}
+.midx-chg small{font-size:10.5px;color:var(--txt3);font-weight:400}
+.mtag{font-size:10px;padding:2px 7px;border-radius:12px;border:1px solid rgba(232,183,74,.45);
+  color:var(--gold2);margin-left:5px;vertical-align:middle}
+tr.mwatch td{background:rgba(232,183,74,.035)}
+.mgn-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid rgba(37,47,61,.45)}
+.mgn-row:last-child{border-bottom:none}
+.mgn-name{flex:0 0 110px;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mgn-barwrap{flex:1;height:6px;background:#0e131b;border-radius:4px;overflow:hidden}
+.mgn-bar{display:block;height:100%;border-radius:4px;background:var(--txt3)}
+.mgn-up{background:var(--up)} .mgn-down{background:var(--down)}
+.mgn-val{flex:0 0 62px;text-align:right;font-size:12.5px;font-variant-numeric:tabular-nums}
 
 /* Tab 切换 */
 .tabs{display:flex;gap:10px;margin-bottom:18px}
@@ -162,6 +199,11 @@ footer{text-align:center;font-size:11px;color:var(--txt3);margin-top:26px;line-h
   .ct{font-size:12px}
   table{font-size:11.5px}
   th,td{padding:8px 5px}
+  .midxrow{grid-template-columns:repeat(2,1fr);gap:10px}
+  .midx{padding:11px 13px}
+  .midx-price{font-size:17px}
+  .mgn-name{flex:0 0 90px;font-size:11.5px}
+  .mgn-val{flex-basis:56px;font-size:11.5px}
 }
 </style>
 </head>
@@ -185,6 +227,7 @@ footer{text-align:center;font-size:11px;color:var(--txt3);margin-top:26px;line-h
   <div class="tabs">
     <button class="tab on" id="tabGold" onclick="switchTab('gold')">🥇 黄金<small>Au(T+D) · 元/克</small></button>
     <button class="tab" id="tabFund" onclick="switchTab('fund')">📈 沪深300基金<small>110020 · 单位净值</small></button>
+    <button class="tab" id="tabMarket" onclick="switchTab('market')">📊 市场版块<small>指数 · 行业 · 概念</small></button>
   </div>
 
   <!-- ============ 黄金面板 ============ -->
@@ -371,6 +414,40 @@ footer{text-align:center;font-size:11px;color:var(--txt3);margin-top:26px;line-h
 
   </div><!-- /panelFund -->
 
+  <!-- ============ 市场版块面板 ============ -->
+  <div class="panel" id="panelMarket">
+
+  <div id="marketStaleTip" class="tip" style="display:none"></div>
+
+  <!-- 指数卡片 -->
+  <div class="midxrow" id="mIdxRow"></div>
+
+  <!-- 三列迷你统计 -->
+  <div class="hstats" style="grid-template-columns:repeat(3,1fr)" id="mStat"></div>
+
+  <!-- 行业板块 -->
+  <div class="card">
+    <div class="ct">行业板块涨跌（按当日排序）<span class="tag">申万一级 · 纯行情展示</span></div>
+    <div style="overflow-x:auto">
+    <table>
+      <thead><tr><th>行业</th><th class="n">今日</th><th class="n">近5日</th><th class="n">近20日</th><th>领涨股</th></tr></thead>
+      <tbody id="mHyBody"></tbody>
+    </table>
+    </div>
+    <div class="empty" id="mHyEmpty">暂无行业数据</div>
+  </div>
+
+  <!-- 概念热点 -->
+  <div class="card">
+    <div class="ct">概念热点 Top 20<span class="tag">按当日涨跌排序</span></div>
+    <div id="mGnList"></div>
+    <div class="empty" id="mGnEmpty">暂无概念数据</div>
+  </div>
+
+  <div class="tip" style="margin-top:16px">本版块仅展示市场行情供了解，不构成任何投资建议。数据更新时间：<b id="mUpd">--</b></div>
+
+  </div><!-- /panelMarket -->
+
   <footer>
     数据来源：新浪财经（上金所 Au(T+D)）、天天基金（110020 净值）、腾讯行情（沪深300 指数）<br>
     本工具仅提供纪律化参考，不构成投资建议。黄金与基金波动风险请自行承担。
@@ -379,6 +456,7 @@ footer{text-align:center;font-size:11px;color:var(--txt3);margin-top:26px;line-h
 
 <script src="app.js?v=20261208a"></script>
 <script src="fund_app.js?v=20261208a"></script>
+<script src="market_app.js?v=20261208a"></script>
 <script>
   // 防止 CDN/浏览器缓存旧金价：数据文件带时间戳加载
   (function () {
@@ -415,19 +493,39 @@ footer{text-align:center;font-size:11px;color:var(--txt3);margin-top:26px;line-h
     };
     document.body.appendChild(s);
   })();
+  // 加载市场版块数据（同样带时间戳防缓存）
+  (function () {
+    var s = document.createElement('script');
+    s.src = 'market_data.js?t=' + Date.now();
+    s.onload = function () {
+      if (typeof marketRefresh === 'function' && window.MARKET_DATA) {
+        try { marketRefresh(); } catch (e) {}
+      }
+    };
+    s.onerror = function () {
+      var f = document.createElement('script');
+      f.src = 'market_data.js';
+      f.onload = s.onload;
+      document.body.appendChild(f);
+    };
+    document.body.appendChild(s);
+  })();
 </script>
 <script>
-  // Tab 切换：两个图表都要重画，否则隐藏状态下画布尺寸为 0
+  // Tab 切换：图表在隐藏状态下画布尺寸为 0，切回时需重画
   function switchTab(which) {
-    var g = document.getElementById('panelGold');
-    var f = document.getElementById('panelFund');
-    document.getElementById('tabGold').className = 'tab' + (which === 'gold' ? ' on' : '');
-    document.getElementById('tabFund').className = 'tab' + (which === 'fund' ? ' on' : '');
-    g.className = 'panel' + (which === 'gold' ? ' on' : '');
-    f.className = 'panel' + (which === 'fund' ? ' on' : '');
+    var ids = ['gold', 'fund', 'market'];
+    for (var i = 0; i < ids.length; i++) {
+      var id = ids[i];
+      var tab = document.getElementById('tab' + id.charAt(0).toUpperCase() + id.slice(1));
+      var panel = document.getElementById('panel' + id.charAt(0).toUpperCase() + id.slice(1));
+      if (tab) tab.className = 'tab' + (which === id ? ' on' : '');
+      if (panel) panel.className = 'panel' + (which === id ? ' on' : '');
+    }
     try {
       if (which === 'gold' && typeof drawChart === 'function') drawChart();
       if (which === 'fund' && typeof fundDrawChart === 'function') fundDrawChart();
+      if (which === 'market' && typeof marketRefresh === 'function') marketRefresh();
     } catch (e) {}
   }
 </script>
